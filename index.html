@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Մանեի Թագավորական Պարահանդեսը</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',sans-serif;background:radial-gradient(circle at top,#3b0828,#120316);color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:10px}
+.box{background:rgba(28,7,36,.96);border:2px solid #ffd700;border-radius:22px;padding:16px;max-width:420px;width:100%;box-shadow:0 0 35px rgba(255,215,0,.3);text-align:center}
+h1{color:#ffd700;font-size:20px;margin:0 0 10px}
+.lbl{font-size:13px;color:#f8c8dc;margin:8px 0 4px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:rgba(255,255,255,.08);border:2px solid rgba(255,215,0,.25);border-radius:12px;padding:8px;cursor:pointer;font-size:12px}
+.card.sel{border-color:#ffd700;background:rgba(255,215,0,.25)}
+.em{font-size:22px;display:block;margin-bottom:2px}
+.btn{background:linear-gradient(45deg,#ffd700,#ffaa00);color:#3b0828;border:none;padding:12px;font-size:14px;font-weight:700;border-radius:20px;cursor:pointer;margin-top:12px;width:100%}
+.mus{background:rgba(255,255,255,.1);color:#ffd700;border:1px dashed #ffd700;padding:8px;font-size:12px;border-radius:12px;cursor:pointer;margin-top:10px;display:block}
+.hide{display:none!important}
+.hud{display:flex;justify-content:space-between;font-size:12px;color:#ffd700;margin-bottom:6px;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:10px}
+.cmd{background:rgba(255,215,0,.16);border:1px solid #ffd700;border-radius:10px;padding:8px;font-size:13px;margin-bottom:8px;min-height:42px;display:flex;align-items:center;justify-content:center}
+
+.stage{position:relative;width:100%;height:285px;border-radius:16px;overflow:hidden;border:2px solid #ffd700;background:#3d0c2e}
+.bg-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* Բեմի ստվեր՝ կոշիկների տակ */
+.floor-shadow{
+  position:absolute;
+  left:50%;
+  bottom:12px;
+  width:74px;
+  height:14px;
+  margin-left:-37px;
+  background:radial-gradient(ellipse at center, rgba(0,0,0,0.65) 0%, transparent 75%);
+  border-radius:50%;
+  z-index:4;
+}
+
+/* Կերպարը կանգնած է ուղիղ բեմի հատակին */
+.dancer-box{
+  position:absolute;
+  left:50%;
+  bottom:16px;
+  width:116px;
+  height:165px;
+  margin-left:-58px;
+  z-index:5;
+  animation:idleDance 1.2s ease-in-out infinite;
+}
+@keyframes idleDance{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-4px) rotate(2deg)}
+}
+.dancer-inner{
+  width:100%;
+  height:100%;
+  transition:transform 0.85s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transform-origin:center center;
+}
+.act-bow{transform:scaleY(0.8) translateY(14px) rotate(5deg)!important}
+.act-spin{transform:rotateY(360deg) scale(1.04)!important}
+.act-leap{transform:translateY(-22px) scale(1.04)!important}
+.act-salute{transform:rotate(-10deg) translateX(6px) scale(1.04)!important}
+
+.aud-layer{position:absolute;top:42px;left:0;right:0;z-index:2}
+.aud-jump{animation:crowdCheer 0.5s ease}
+@keyframes crowdCheer{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px) scale(1.04)}}
+
+.spark{position:absolute;font-size:20px;z-index:10;pointer-events:none;animation:flyUp 1s ease-out forwards}
+@keyframes flyUp{0%{opacity:1;transform:translateY(0) scale(.7)}100%{opacity:0;transform:translateY(-70px) scale(1.3)}}
+
+.bar{width:100%;background:rgba(255,255,255,.2);height:8px;border-radius:8px;overflow:hidden;margin:6px 0}
+.fill{height:100%;width:0%;background:linear-gradient(90deg,#ffd700,#ff69b4);transition:width .4s}
+.dbtn{background:rgba(255,255,255,.14);color:#fff;border:1px solid #ffd700;border-radius:12px;padding:10px 6px;font-size:12px;font-weight:700;cursor:pointer}
+.dbtn.on{background:linear-gradient(45deg,#ffd700,#ffae00);color:#3b0828;box-shadow:0 0 12px rgba(255,215,0,.6)}
+</style>
+</head>
+<body>
+<audio id="bgm" loop><source src="barbie-song.mp3" type="audio/mpeg"></audio>
+<div class="box">
+  <div id="s1">
+    <h1>👑 Մանեի Պարահանդեսը</h1>
+    <div class="lbl">1. Հրացանակիր զգեստ</div>
+    <div class="grid">
+      <div class="card sel" onclick="pick(this,'d','pink')"><span class="em">👗</span>Վարդագույն</div>
+      <div class="card" onclick="pick(this,'d','red')"><span class="em">💃</span>Կարմիր</div>
+    </div>
+    <div class="lbl">2. Պարահանդեսային կոշիկներ</div>
+    <div class="grid">
+      <div class="card sel" onclick="pick(this,'s','#80e5ff')"><span class="em">👠</span>Բյուրեղյա</div>
+      <div class="card" onclick="pick(this,'s','#ffd700')"><span class="em">👢</span>Ոսկեգույն</div>
+    </div>
+    <div class="lbl">3. Դիմակ և Սուր</div>
+    <div class="grid">
+      <div class="card sel" onclick="pick(this,'m','mask')"><span class="em">🎭</span>Դիմակ</div>
+      <div class="card" onclick="pick(this,'m','sword')"><span class="em">⚔️</span>Սուր</div>
+    </div>
+    <label class="mus">🎵 Ընտրել երգ (MP3)<input type="file" accept="audio/*" style="display:none" onchange="loadSong(event)"></label>
+    <div id="sname" style="font-size:11px;color:#f8c8dc;margin-top:4px">Լռելյայն՝ barbie-song.mp3</div>
+    <button class="btn" onclick="go()">✨ Բարձրանալ բեմ (24 քայլ)</button>
+  </div>
+  <div id="s2" class="hide">
+    <div class="hud"><span id="ph">Մաս 1․ Վալս</span><span id="cnt">Քայլ՝ 0 / 24</span><span id="cmb">Կոմբո՝ 0🔥</span></div>
+    <div class="bar"><div class="fill" id="prg"></div></div>
+    <div class="cmd" id="cmd">Պատրաստվի՛ր պարին...</div>
+    <div class="stage" id="stg">
+      <!-- preserveAspectRatio="none" ձգում է բեմն ամբողջ էկրանով՝ առանց սև եզրերի -->
+      <svg class="bg-svg" viewBox="0 0 400 285" preserveAspectRatio="none">
+        <defs>
+          <radialGradient id="gl" cx="50%" cy="20%" r="75%"><stop offset="0%" stop-color="#fff3b0" stop-opacity=".6"/><stop offset="100%" stop-color="#1a0526" stop-opacity="0"/></radialGradient>
+          <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a82c7d"/><stop offset="45%" stop-color="#751854"/><stop offset="100%" stop-color="#3d0c2e"/></linearGradient>
+        </defs>
+        <rect width="400" height="115" fill="#1a0526"/>
+        <rect width="400" height="285" fill="url(#gl)"/>
+        <!-- Բեմի փայլուն հատակ -->
+        <polygon points="0,112 400,112 400,285 0,285" fill="url(#fl)"/>
+        <!-- Հատակի հեռանկարային ոսկեգույն գծեր -->
+        <line x1="0" y1="112" x2="400" y2="112" stroke="#ffd700" stroke-width="3"/>
+        <line x1="120" y1="112" x2="40" y2="285" stroke="#ffd700" stroke-width="1" stroke-opacity="0.35"/>
+        <line x1="200" y1="112" x2="200" y2="285" stroke="#ffd700" stroke-width="1" stroke-opacity="0.35"/>
+        <line x1="280" y1="112" x2="360" y2="285" stroke="#ffd700" stroke-width="1" stroke-opacity="0.35"/>
+        <line x1="0" y1="278" x2="400" y2="278" stroke="#ffd700" stroke-width="4"/>
+        <!-- Կարմիր թագավորական վարագույրներ -->
+        <path d="M0,0 L65,0 Q45,140 15,285 L0,285 Z" fill="#800026" stroke="#ffd700" stroke-width="2"/>
+        <path d="M400,0 L335,0 Q355,140 385,285 L400,285 Z" fill="#800026" stroke="#ffd700" stroke-width="2"/>
+        <path d="M0,0 Q100,45 200,15 Q300,45 400,0 Z" fill="#99002e" stroke="#ffd700" stroke-width="2"/>
+      </svg>
+
+      <div class="aud-layer" id="aud">
+        <svg viewBox="0 0 400 50" width="100%" height="50">
+          <circle cx="75" cy="22" r="10" fill="#2c0b3d"/><path d="M60,48 Q75,30 90,48" fill="#4a1566"/>
+          <circle cx="115" cy="19" r="10" fill="#2c0b3d"/><path d="M100,48 Q115,28 130,48" fill="#5e1b82"/>
+          <circle cx="155" cy="22" r="10" fill="#2c0b3d"/><path d="M140,48 Q155,30 170,48" fill="#4a1566"/>
+          <circle cx="245" cy="22" r="10" fill="#2c0b3d"/><path d="M230,48 Q245,30 260,48" fill="#4a1566"/>
+          <circle cx="285" cy="19" r="10" fill="#2c0b3d"/><path d="M270,48 Q285,28 300,48" fill="#5e1b82"/>
+          <circle cx="325" cy="22" r="10" fill="#2c0b3d"/><path d="M310,48 Q325,30 340,48" fill="#4a1566"/>
+        </svg>
+      </div>
+
+      <div class="floor-shadow"></div>
+
+      <div class="dancer-box">
+        <div class="dancer-inner" id="girl">
+          <svg viewBox="120 45 170 215" width="100%" height="100%">
+            <defs>
+              <linearGradient id="pk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff99cc"/><stop offset="100%" stop-color="#cc1473"/></linearGradient>
+              <linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff4d4d"/><stop offset="100%" stop-color="#800020"/></linearGradient>
+            </defs>
+            <path d="M174,78 Q158,128 166,165 Q200,175 234,165 Q242,128 226,78 Z" fill="#f5c542"/>
+            <ellipse id="shL" cx="188" cy="252" rx="10" ry="6" fill="#80e5ff" stroke="#fff" stroke-width="1.2"/>
+            <ellipse id="shR" cx="212" cy="252" rx="10" ry="6" fill="#80e5ff" stroke="#fff" stroke-width="1.2"/>
+            <path id="sk" d="M185,142 L215,142 L255,244 Q200,260 145,244 Z" fill="url(#pk)" stroke="#ffd700" stroke-width="2"/>
+            <path d="M170,208 Q200,222 230,208" fill="none" stroke="#ffd700" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M188,113 L212,113 L215,142 L185,142 Z" fill="#ff66b2" stroke="#ffd700" stroke-width="1.5"/>
+            <path d="M188,116 Q160,132 152,152" fill="none" stroke="#ffd6b8" stroke-width="5" stroke-linecap="round"/>
+            <path d="M212,116 Q240,132 248,152" fill="none" stroke="#ffd6b8" stroke-width="5" stroke-linecap="round"/>
+            <line id="swd" x1="248" y1="152" x2="280" y2="115" stroke="#e6f2ff" stroke-width="3.5" stroke-linecap="round" style="display:none"/>
+            <rect x="196" y="106" width="8" height="9" fill="#ffd6b8"/>
+            <circle cx="200" cy="91" r="17" fill="#ffd6b8"/>
+            <circle cx="194" cy="90" r="2.2" fill="#2b1b17"/>
+            <circle cx="206" cy="90" r="2.2" fill="#2b1b17"/>
+            <circle cx="194.6" cy="89.3" r="0.7" fill="#fff"/>
+            <circle cx="206.6" cy="89.3" r="0.7" fill="#fff"/>
+            <ellipse cx="190" cy="94" rx="2.5" ry="1.4" fill="#ff85a2" opacity="0.7"/>
+            <ellipse cx="210" cy="94" rx="2.5" ry="1.4" fill="#ff85a2" opacity="0.7"/>
+            <path d="M196,97 Q200,101 204,97" fill="none" stroke="#d6336c" stroke-width="1.6" stroke-linecap="round"/>
+            <path id="msk" d="M185,89 Q194,85 200,89 Q206,85 215,89 Q208,94 200,91 Q192,94 185,89 Z" fill="#ffd700" opacity="0.85"/>
+            <path d="M183,83 Q200,74 217,83 Q208,77 200,80 Q192,77 183,83 Z" fill="#f5c542"/>
+            <polygon points="188,75 194,62 200,71 206,62 212,75" fill="#ffd700" stroke="#fff" stroke-width="0.9"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:8px">
+      <button class="dbtn" id="b-bow" onclick="mv('bow')">👑 Դիմակահանդեսային խոնարհում</button>
+      <button class="dbtn" id="b-spin" onclick="mv('spin')">💫 Ճախրող պտույտ</button>
+      <button class="dbtn" id="b-leap" onclick="mv('leap')">🌟 Հրացանակիրների թռիչք</button>
+      <button class="dbtn" id="b-salute" onclick="mv('salute')">⚔️ Թագավորական ողջույն</button>
+    </div>
+  </div>
+
+  <div id="s3" class="hide">
+    <h1>🎆 Բրավո՛, Մանե 🎆</h1>
+    <div style="font-size:46px;margin:8px 0">👑💃⚔️🌹</div>
+    <p style="font-size:15px;line-height:1.5">«Բոլորը մեկի, մեկը՝ բոլորի համար»։ Ամբողջ դահլիճը հոտնկայս ծափահարում է քեզ։ Այսօր քո մանկության երազանքն իրականացավ՝ դու փայլեցիր թագավորական բեմում։</p>
+    <p style="color:#ffd700;font-weight:700;margin-top:12px">Շնորհավոր Ամանոր, քո Secret Santa-ից 🎅✨</p>
+    <button class="btn" onclick="location.reload()">🔄 Կրկին պարել</button>
+  </div>
+</div>
+
+<script>
+let st=0,cmb=0,exp='',busy=false,cfg={d:'pink',s:'#80e5ff',m:'mask'},actx=null;
+const tx={bow:'Հրաման․ «Դիմակահանդեսային խոնարհում»',spin:'Հրաման․ «Ճախրող պտույտ»',leap:'Հրաման․ «Հրացանակիրների թռիչք»',salute:'Հրաման․ «Թագավորական ողջույն»'};
+function beep(){
+  try{
+    if(!actx) actx=new(window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type='sine';
+    o.frequency.setValueAtTime(720,actx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(1180,actx.currentTime+.12);
+    g.gain.setValueAtTime(.18,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.15);
+    o.connect(g);g.connect(actx.destination);
+    o.start();o.stop(actx.currentTime+.15);
+  }catch(e){}
+}
+function pick(el,k,v){beep();el.parentElement.querySelectorAll('.card').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');cfg[k]=v}
+function loadSong(e){const f=e.target.files[0];if(f){document.getElementById('bgm').src=URL.createObjectURL(f);document.getElementById('sname').innerText='Ընտրված՝ '+f.name}}
+function go(){beep();document.getElementById('s1').classList.add('hide');document.getElementById('s2').classList.remove('hide');document.getElementById('sk').setAttribute('fill',cfg.d==='red'?'url(#rd)':'url(#pk)');document.getElementById('shL').setAttribute('fill',cfg.s);document.getElementById('shR').setAttribute('fill',cfg.s);if(cfg.m==='sword'){document.getElementById('swd').style.display='block';document.getElementById('msk').style.display='none'}document.getElementById('bgm').play().catch(()=>{});nxt()}
+function nxt(){
+  const all=['bow','spin','leap','salute'].filter(x=>x!==exp);
+  exp=all[Math.floor(Math.random()*all.length)];
+  document.querySelectorAll('.dbtn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('b-'+exp).classList.add('on');
+  document.getElementById('cmd').innerText=tx[exp];
+}
+function sparks(){const s=document.getElementById('stg'),ic=['✨','🌹','👏','💖','👑'];for(let i=0;i<4;i++){const d=document.createElement('div');d.className='spark';d.innerText=ic[Math.floor(Math.random()*5)];d.style.left=(20+Math.random()*60)+'%';d.style.top=(35+Math.random()*35)+'%';s.appendChild(d);setTimeout(()=>d.remove(),1000)}}
+function mv(t){if(busy)return;busy=true;beep();cmb=(t===exp)?cmb+1:0;st++;document.getElementById('cnt').innerText=`Քայլ՝ ${st} / 24`;document.getElementById('cmb').innerText=`Կոմբո՝ ${cmb}🔥`;document.getElementById('prg').style.width=`${(st/24)*100}%`;if(st>12)document.getElementById('ph').innerText='Մաս 2․ Հրացանակիրներ';const g=document.getElementById('girl'),a=document.getElementById('aud');g.classList.add('act-'+t);a.classList.remove('aud-jump');void a.offsetWidth;a.classList.add('aud-jump');sparks();setTimeout(()=>{g.classList.remove('act-'+t);busy=false;if(st>=24){document.getElementById('s2').classList.add('hide');document.getElementById('s3').classList.remove('hide')}else nxt()},900)}
+</script>
+</body>
+</html>
